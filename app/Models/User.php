@@ -2,47 +2,48 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class User extends Authenticatable
+class User extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
-        'password',
+        'type',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public function ridesAsPassenger(): HasMany
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Ride::class, 'passenger_id');
+    }
+
+    public function ridesAsDriver(): HasMany
+    {
+        return $this->hasMany(Ride::class, 'driver_id');
+    }
+
+    public function driverLocation(): HasOne
+    {
+        return $this->hasOne(DriverLocation::class, 'driver_id');
+    }
+
+    public function rideRequests(): HasMany
+    {
+        return $this->hasMany(RideRequest::class, 'driver_id');
+    }
+
+    public function isPassenger(): bool
+    {
+        return $this->type === 'passenger';
+    }
+
+    public function isDriver(): bool
+    {
+        return $this->type === 'driver';
     }
 }
